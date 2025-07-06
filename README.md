@@ -1,80 +1,80 @@
-## 🔐 Gestion des identités `gcloud` et bonnes pratiques
+## 🔐 Managing `gcloud` identities and best practices
 
-L’authentification `gcloud` peut se faire de deux manières :
+Authentication with `gcloud` can be done in two ways:
 
-1. Via un **compte utilisateur Gmail ou professionnel** (`gcloud auth login`)
-2. Via un **compte de service (SA)** avec une **clé privée JSON** (`gcloud auth activate-service-account`)
+1. Via a **Gmail or professional user account** (`gcloud auth login`)
+2. Via a **Service Account (SA)** with a **private JSON key** (`gcloud auth activate-service-account`)
 
-### 🧠 Points importants à connaître
+### 🧠 Important things to know
 
-#### 🎭 1. Une identité peut "coller" à gcloud
+#### 🎭 1. An identity can "stick" to gcloud
 
-- Une fois connecté avec un compte email, `gcloud` continue d’utiliser cette identité même si tu appelles une autre cible.
-- Cela peut provoquer des erreurs subtiles comme :
+- Once logged in with a user account, `gcloud` will continue using that identity even if you run a different target.
+- This can cause subtle errors like:
   - `invalid_grant`
   - `Invalid JWT Signature`
   - `403 Permission denied`
 
-#### ✅ Solution :
+#### ✅ Solution:
 
-- Révoquer l’authentification en cours :
+- Revoke the current authentication:
   ```bash
   make gcloud-auth-reset
   ```
 
 ---
 
-#### 🔐 2. Les comptes de service ont des limites de **nombre de clés**
+#### 🔐 2. Service Accounts have a limit on the **number of keys**
 
-- Un SA ne peut avoir **que 10 clés privées actives** à la fois.
-- Si tu dépasses cette limite, la commande de création échouera.
+- An SA can have **only 10 active private keys** at a time.
+- If you exceed this limit, key creation will fail.
 
-#### ✅ Solutions :
+#### ✅ Solutions:
 
-- Pour **voir les clés existantes** :
+- To **list existing keys**:
 
   ```bash
   make gcloud-user-iam-sa-keys-list
   ```
 
-- Pour **supprimer les 3 plus anciennes clés** :
+- To **delete the 3 oldest keys**:
 
   ```bash
   make gcloud-user-iam-sa-keys-clean-oldest-3
   ```
 
-- Ensuite, tu peux régénérer une nouvelle clé :
+- Then, you can regenerate a new key:
   ```bash
   make gcloud-auth-login-sa
   ```
 
 ---
 
-### 📚 Cas d’usage des cibles `make`
+### 📚 When to use each `make` target
 
-| Situation                                                  | Commande à utiliser                           |
-| ---------------------------------------------------------- | --------------------------------------------- |
-| Tu veux te connecter avec ton email (Gmail, pro...)        | `make gcloud-auth-login-email`                |
-| Tu veux utiliser un compte de service (SA)                 | `make gcloud-auth-login-sa`                   |
-| Tu veux régénérer une clé SA (si supprimée ou expirée)     | `make gcloud-auth-login-sa`                   |
-| Tu veux voir les clés SA existantes                        | `make gcloud-user-iam-sa-keys-list`           |
-| Tu veux supprimer les plus vieilles clés (limite atteinte) | `make gcloud-user-iam-sa-keys-clean-oldest-3` |
-| Tu veux tout réinitialiser et changer d'identité `gcloud`  | `make gcloud-auth-reset`                      |
-
----
-
-👉 Ces étapes sont importantes pour éviter des erreurs intermittentes, en particulier dans les environnements CI/CD ou devcontainer.
+| Situation                                               | Command to use                                |
+| ------------------------------------------------------- | --------------------------------------------- |
+| You want to log in with your email (Gmail, work...)     | `make gcloud-auth-login-email`                |
+| You want to use a service account (SA)                  | `make gcloud-auth-login-sa`                   |
+| You want to regenerate a SA key (if deleted or expired) | `make gcloud-auth-login-sa`                   |
+| You want to view existing SA keys                       | `make gcloud-user-iam-sa-keys-list`           |
+| You want to delete the oldest keys (limit reached)      | `make gcloud-user-iam-sa-keys-clean-oldest-3` |
+| You want to fully reset and switch `gcloud` identity    | `make gcloud-auth-reset`                      |
 
 ---
 
-### ⚠️ Important — Définir `PROJECT_USER` dans `.env`
+👉 These steps are important to avoid intermittent errors, especially in CI/CD or devcontainer environments.
 
-Pour que les noms des comptes de service (SA) soient correctement générés, tu dois définir la variable `PROJECT_USER` dans le fichier `.env` local, par exemple :
+---
+
+### ⚠️ Important — Set `PROJECT_USER` in `.env`
+
+To ensure service account (SA) names are generated correctly, you must define the `PROJECT_USER` variable in your local `.env` file, for example:
 
 ```dotenv
 PROJECT_USER=david-berichon
 ```
 
-> 🐳 Ce fichier `.env` est propagé automatiquement à l’environnement après une reconstruction du conteneur (`Rebuild Container` via DevContainer) suivie d’un `make dev`.
+> 🐳 This `.env` file is automatically propagated into the environment after rebuilding the container (`Rebuild Container` via DevContainer), followed by a `make dev`.
 
-Sans cette variable, les commandes peuvent générer des identifiants erronés comme `user-id-here-dev@...`, entraînant des erreurs `NOT_FOUND: Unknown service account`.
+If this variable is missing, commands may default to `user-id-here-dev@...`, leading to errors such as `NOT_FOUND: Unknown service account`.

@@ -10,8 +10,6 @@ endif
 
 GCLOUD := gcloud --project=$(GOOGLE_CLOUD_PROJECT_ID)
 
-# export GOOGLE_APPLICATION_CREDENTIALS
-
 $(GOOGLE_APPLICATION_CREDENTIALS):
 	@$(MAKE) gcloud-application-credentials
 
@@ -35,7 +33,6 @@ gcloud-application-credentials:
 	|| rm $(GOOGLE_APPLICATION_CREDENTIALS)
 .PHONY: gcloud-application-credentials
 
-
 gcloud-auth-login:
 	@echo "🔐 Logging in to gcloud..."
 	@$(GCLOUD) auth login
@@ -44,11 +41,6 @@ gcloud-auth-login:
 gcloud-auth-reset:
 	@$(GCLOUD) auth revoke --all
 .PHONY: gcloud-auth-reset
-
-# gcloud-auth-login-sa: gcloud-auth-login gcloud-application-credentials gcloud-project-set gcloud-auth-serviceaccount-activate
-# 	@echo '✅ Successfully authenticated using service account "$(GCLOUD_DEVELOPER_SERVICE_ACCOUNT)"'
-# 	@echo 'Further gcloud commands are going to use service account "$(GCLOUD_DEVELOPER_SERVICE_ACCOUNT)" IAM role bindings'
-# .PHONY: gcloud-auth-login-sa
 
 gcloud-auth-login-sa:
 	@if [ ! -f $(GOOGLE_APPLICATION_CREDENTIALS) ]; then \
@@ -194,7 +186,7 @@ gcloud-auth-func-deploy:
 	  --gen2 \
 	  --region=$(GOOGLE_CLOUD_REGION) \
 	  --runtime=go122 \
-	  --source=$(CURDIR)/infra/gcloud/auth \
+	  --source=$(CURDIR)/gcloud/auth \
 	  --entry-point=idp.go \
 	  --trigger-http
 .PHONY: gcloud-auth-func-deploy
@@ -393,15 +385,13 @@ gcloud-compute-quotas:
 .PHONY: gcloud-compute-quotas
 
 gcloud-user-compute-instance-suspend:
-	$(GCLOUD) compute instances suspend dev-$(PROJECT_USER) --zone=europe-west1-b
+	$(GCLOUD) compute instances suspend dev-$(PROJECT_USER) --zone=$(GOOGLE_CLOUD_REGION)-b
 .PHONY: gcloud-user-suspend
 
-
 gcloud-user-compute-instance-start:
-	$(GCLOUD) compute instances start dev-$(PROJECT_USER) --zone=europe-west1-b
+	$(GCLOUD) compute instances start dev-$(PROJECT_USER) --zone=$(GOOGLE_CLOUD_REGION)-b
 .PHONY: gcloud-user-start
 
-
 gcloud-user-compute-instance-status:
-	$(GCLOUD) compute instances describe dev-$(PROJECT_USER) --zone=europe-west1-b --format='get(status)'
+	$(GCLOUD) compute instances describe dev-$(PROJECT_USER) --zone=$(GOOGLE_CLOUD_REGION)-b --format='get(status)'
 .PHONY: gcloud-user-status
