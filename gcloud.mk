@@ -4,8 +4,10 @@ GCLOUD_PROJET_USER_ID ?= ${PROJECT_USER}
 
 GCLOUD_DEVELOPER_SERVICE_ACCOUNT ?= $(GCLOUD_PROJET_USER_ID)-$(INFRA_ENV)@$(GOOGLE_CLOUD_PROJECT_ID).iam.gserviceaccount.com
 
+GCLOUD_DIR ?= $(CURDIR)
+
 ifeq ($(GOOGLE_APPLICATION_CREDENTIALS),)
-GOOGLE_APPLICATION_CREDENTIALS = $(CURDIR)/infra/environments/$(INFRA_ENV)/gcloud-credentials.json
+GOOGLE_APPLICATION_CREDENTIALS = $(GCLOUD_DIR)/credentials.json
 endif
 
 GCLOUD := gcloud --project=$(GOOGLE_CLOUD_PROJECT_ID)
@@ -136,8 +138,8 @@ gcloud-images-list-public:
 .PHONY: gcloud-images-list-public
 
 gcloud-images-list-tags:
-	@echo "🏷️  Listing tags for image base $(IMAGES_BASE)..."
-	@$(GCLOUD) container images list-tags $(IMAGES_BASE)
+	@echo "🏷️  Listing tags for image base $(PRIVATE_IMAGES_BASE)..."
+	@$(GCLOUD) container images list-tags $(PRIVATE_IMAGES_BASE)
 .PHONY: gcloud-images-list-tags
 
 gcloud-images-list-tags-public:
@@ -146,11 +148,11 @@ gcloud-images-list-tags-public:
 .PHONY: gcloud-images-list-tags-public
 
 gcloud-images-delete-all:
-	@echo "🗑️  Deleting all images from repository $(IMAGES_BASE)..."
+	@echo "🗑️  Deleting all images from repository $(PRIVATE_IMAGES_BASE)..."
 	$(GCLOUD) artifacts docker images list \
     --project=$(GOOGLE_CLOUD_PROJECT_ID) \
     --format='get(package)' \
-    $(IMAGES_BASE) \
+    $(PRIVATE_IMAGES_BASE) \
     | uniq \
     | xargs -I {} gcloud artifacts docker images delete {} --delete-tags --quiet --project=$(GOOGLE_CLOUD_PROJECT_ID)
 .PHONY: gcloud-images-delete-all
