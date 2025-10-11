@@ -1,3 +1,6 @@
-include gcloud.mk
+VEGITO_DEV_GOOGLE_CLOUD_PROJECT_ID := moov-dev-439608
 
-GOOGLE_APPLICATION_CREDENTIALS = $(CURDIR)/gcloud-credentials.json
+DEV_GOOGLE_CLOUD_PROJECT_ID ?= $(VEGITO_DEV_GOOGLE_CLOUD_PROJECT_ID)
+
+include google-cloud.mk
+
