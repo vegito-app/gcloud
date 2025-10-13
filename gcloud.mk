@@ -250,9 +250,9 @@ gcloud-serviceaccounts-list:
 	@$(GCLOUD) iam service-accounts list
 .PHONY: gcloud-serviceaccounts-list
 
-gcloud-services-list:
+gcloud-services-list-enabled:
 	@$(GCLOUD) services list --enabled
-.PHONY: gcloud-services-list
+.PHONY: gcloud-services-list-enabled
 
 # Use this target to configure the Docker pluggin of Vscode if credential-helper cannot help.
 gcloud-docker-registry-temporary-token:
