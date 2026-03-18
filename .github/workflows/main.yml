@@ -82,12 +82,12 @@ jobs:
             echo ""
             echo "#### [ ${{ matrix.environment }} ] Public Repository"
             echo "\`\`\`bash"
-            make gcloud-images-list-public
+            make gcloud-docker-repository-public-images-list-public
             echo "\`\`\`"
             echo ""
             echo "#### [ ${{ matrix.environment }} ] Private Repository"
             echo "\`\`\`bash"
-            make gcloud-images-list
+            make gcloud-docker-repository-private-images-list-private
             echo "\`\`\`"
             echo ""
             echo "#### Enabled APIs"
