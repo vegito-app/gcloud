@@ -97,12 +97,13 @@ jobs:
             echo ""
           } | tee artifacts/metadata/gcloud-${{ matrix.environment }}-infos.md
 
-      - name: Upload metadata as artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: gcloud-metadata-${{ env.VERSION }}-${{ matrix.environment }}
-          path: |
-            artifacts/metadata/gcloud-${{ matrix.environment }}-infos.md
+      - name: Upload metadata directly to GCS
+        env:
+          GCS_BUCKET_NAME: vegito-ci-artifacts-${{ env.GOOGLE_CLOUD_PROJECT_ID }}
+        run: |
+          gs_path="${GCS_BUCKET_NAME}/${GITHUB_REPOSITORY}/${VERSION}"
+          gcloud storage cp artifacts/metadata/gcloud-${{ matrix.environment }}-infos.md \
+            "gs://${gs_path}/gcloud-${{ matrix.environment }}-infos.md" --quiet
 
   create-consolidated-release:
     name: Create Consolidated GitHub Release ✨
@@ -122,10 +123,13 @@ jobs:
           echo "${{ needs.build-release-infos.outputs.changelog }}" > CHANGELOG.md
       - name: Ensure artifacts directory exists
         run: mkdir -p ./artifacts
-      - name: Download all artifacts 📥
-        uses: actions/download-artifact@v4
-        with:
-          path: ./artifacts
+      - name: Download metadata from GCS
+        env:
+          GCS_BUCKET_NAME: vegito-ci-artifacts-${{ secrets.GOOGLE_CLOUD_PROJECT_ID }}
+        run: |
+          mkdir -p ./artifacts
+          gs_path="${GCS_BUCKET_NAME}/${GITHUB_REPOSITORY}/${VERSION}"
+          gcloud storage cp "gs://${gs_path}/gcloud-*-infos.md" ./artifacts/ || true
       - name: Append GCP project infos to changelog
         run: |
           echo -e "\n\n---\n\n" >> CHANGELOG.md
