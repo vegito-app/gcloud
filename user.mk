@@ -1,3 +1,5 @@
+VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT ?= $(VEGITO_PROJECT_USER)-$(INFRA_ENV)@$(GOOGLE_CLOUD_PROJECT_ID).iam.gserviceaccount.com
+
 gcloud-user-sa-permission-list:
 	@$(GCLOUD) projects get-iam-policy "$(GOOGLE_CLOUD_PROJECT_ID)" \
 	  --format=json \
