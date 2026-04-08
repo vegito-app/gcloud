@@ -1,83 +1,164 @@
 [![GCloud Infrastructure Release](https://github.com/vegito-app/gcloud/actions/workflows/main.yml/badge.svg)](https://github.com/vegito-app/gcloud/actions/workflows/main.yml)
 ![Release Version](https://img.shields.io/github/v/release/vegito-app/gcloud?sort=semver)
 
-## 🔐 Managing `gcloud` identities and best practices
+---
+
+# ☁️ Vegito GCloud Toolkit
+
+## 🧠 Overview
+
+This repository provides a **reusable abstraction layer over `gcloud`**, designed to standardize infrastructure operations across multiple projects.
+
+It is used as a shared component (via **git subtree**) in:
+
+- `vegito-app-infra`
+- `vegito-payment-infra`
+
+👉 This repository is part of a broader **platform engineering approach**, enabling consistent, reproducible, and automated infrastructure workflows on Google Cloud.
+
+---
+
+## 🎯 Goals
+
+- Standardize GCP operations across repositories
+- Reduce duplication of infrastructure scripts
+- Provide a stable CLI interface via `Makefile`
+- Enable reproducible CI/CD workflows
+- Centralize IAM, registry, and service management
+
+---
+
+## ⚙️ Features
+
+- 🔐 IAM management (service accounts, keys, permissions)
+- 🐳 Artifact Registry management (public/private)
+- ☁️ GCloud configuration helpers
+- 🔥 Firebase configuration
+- 🧱 Compute and service operations
+- 🧩 CI/CD metadata collection (used for release generation)
+
+---
+
+## 🚀 Usage
+
+All operations are exposed via a unified Makefile interface:
+
+```bash
+make gcloud-services-list-enabled
+make gcloud-docker-repository-public-images-list
+make gcloud-auth-login-sa
+```
+
+---
+
+## 🔗 Integration
+
+This repository is embedded into infrastructure projects using **git subtree**, ensuring:
+
+- versioned reuse
+- full transparency (no hidden dependencies)
+- easy synchronization across repositories
+
+---
+
+## 🔄 CI/CD Usage
+
+This toolkit is used in GitHub Actions pipelines to:
+
+- collect infrastructure metadata
+- generate release reports
+- consolidate multi-environment states (dev / staging / prod)
+
+👉 Example usage in CI:
+
+```bash
+make gcloud-services-list-enabled
+```
+
+---
+
+## 🔐 Security & Best Practices
 
 Authentication with `gcloud` can be done in two ways:
 
-1. Via a **Gmail or professional user account** (`gcloud auth login`)
-2. Via a **Service Account (SA)** with a **private JSON key** (`gcloud auth activate-service-account`)
-
-### 🧠 Important things to know
-
-#### 🎭 1. An identity can "stick" to gcloud
-
-- Once logged in with a user account, `gcloud` will continue using that identity even if you run a different target.
-- This can cause subtle errors like:
-  - `invalid_grant`
-  - `Invalid JWT Signature`
-  - `403 Permission denied`
-
-#### ✅ Solution:
-
-- Revoke the current authentication:
-  ```bash
-  make gcloud-auth-reset
-  ```
+1. Via a **user account** (`gcloud auth login`)
+2. Via a **Service Account (SA)** (`gcloud auth activate-service-account`)
 
 ---
 
-#### 🔐 2. Service Accounts have a limit on the **number of keys**
+### 🎭 Identity persistence
 
-- An SA can have **only 10 active private keys** at a time.
-- If you exceed this limit, key creation will fail.
+`gcloud` keeps the last authenticated identity, which may cause errors:
 
-#### ✅ Solutions:
+- `invalid_grant`
+- `Invalid JWT Signature`
+- `403 Permission denied`
 
-- To **list existing keys**:
+#### ✅ Reset authentication:
 
-  ```bash
-  make gcloud-user-iam-sa-keys-list
-  ```
-
-- To **delete the 3 oldest keys**:
-
-  ```bash
-  make gcloud-user-iam-sa-keys-clean-oldest-3
-  ```
-
-- Then, you can regenerate a new key:
-  ```bash
-  make gcloud-auth-login-sa
-  ```
+```bash
+make gcloud-auth-reset
+```
 
 ---
 
-### 📚 When to use each `make` target
+### 🔑 Service Account key limits
 
-| Situation                                               | Command to use                                |
-| ------------------------------------------------------- | --------------------------------------------- |
-| You want to log in with your email (Gmail, work...)     | `make gcloud-auth-login-email`                |
-| You want to use a service account (SA)                  | `make gcloud-auth-login-sa`                   |
-| You want to regenerate a SA key (if deleted or expired) | `make gcloud-auth-login-sa`                   |
-| You want to view existing SA keys                       | `make gcloud-user-iam-sa-keys-list`           |
-| You want to delete the oldest keys (limit reached)      | `make gcloud-user-iam-sa-keys-clean-oldest-3` |
-| You want to fully reset and switch `gcloud` identity    | `make gcloud-auth-reset`                      |
+- Maximum **10 active keys per Service Account**
 
----
+#### Useful commands:
 
-👉 These steps are important to avoid intermittent errors, especially in CI/CD or devcontainer environments.
+```bash
+make gcloud-user-iam-sa-keys-list
+make gcloud-user-iam-sa-keys-clean-oldest-3
+make gcloud-auth-login-sa
+```
 
 ---
 
-### ⚠️ Important — Set `PROJECT_USER` in `.env`
+## 📦 Environment configuration
 
-To ensure service account (SA) names are generated correctly, you must define the `PROJECT_USER` variable in your local `.env` file, for example:
+You must define `PROJECT_USER` in your `.env`:
 
 ```dotenv
 PROJECT_USER=david-berichon
 ```
 
-> 🐳 This `.env` file is automatically propagated into the environment after rebuilding the container (`Rebuild Container` via DevContainer), followed by a `make dev`.
+This ensures correct Service Account naming.
 
-If this variable is missing, commands may default to `user-id-here-dev@...`, leading to errors such as `NOT_FOUND: Unknown service account`.
+---
+
+## 🌍 Architecture Philosophy
+
+This repository is part of a **modular infrastructure system**:
+
+- Shared tooling (this repo)
+- Environment-specific infrastructure (Terraform)
+- Application services (Cloud Run, Firebase, etc.)
+
+👉 This separation enables:
+
+- scalability
+- maintainability
+- clean CI/CD pipelines
+
+---
+
+## ⚠️ Notes
+
+- This repository does **not contain secrets**
+- Sensitive infrastructure data is handled separately (private artifacts, GCS, etc.)
+- Public releases are intentionally **filtered for security**
+
+---
+
+## 🧩 Why this matters
+
+This project demonstrates:
+
+- platform engineering mindset
+- infrastructure standardization
+- production-ready CI/CD design
+- multi-environment management on Google Cloud
+
+---
