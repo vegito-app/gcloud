@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [1.6.0](https://github.com/vegito-app/gcloud/compare/v1.5.0...v1.6.0) (2026-12-12)
+
+
+### Features
+
+* **iam:** enhance service account IAM policy and key management commands ([6ac3e16](https://github.com/vegito-app/gcloud/commit/6ac3e16f3d9b3c25296829bf507cb76f010968de))
+* **makefile:** add environment-specific Google Cloud project configurations ([989cbf7](https://github.com/vegito-app/gcloud/commit/989cbf747fa4767339300cb62031a20d881121d4))
+* **workflows:** update version of changelog, metadata, and finalize workflows to v1.44.0 ([420365f](https://github.com/vegito-app/gcloud/commit/420365f5a58ab99211bea8031f27f4ca90a7d129))
+
 ## [1.5.0](https://github.com/vegito-app/gcloud/compare/v1.4.0...v1.5.0) (2026-04-08)
 
 
