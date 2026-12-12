@@ -98,3 +98,45 @@ gcloud-auth-docker:
 	@echo "🐳 Authenticating Docker with Google Artifact Registry..."
 	@$(GCLOUD) --quiet auth configure-docker $(GOOGLE_CLOUD_DOCKER_REGISTRY)
 .PHONY: gcloud-auth-docker
+
+gcloud-auth-status:
+	@echo "========== GCLOUD CLI =========="
+	@$(GCLOUD) auth list
+	@echo "Project: $(GOOGLE_CLOUD_PROJECT_ID)"
+	@echo "Environment: $(INFRA_ENV)"
+	@echo "Developer SA: $(VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT)"
+	@echo ""
+	@echo "========== ADC =========="
+	@echo "GOOGLE_APPLICATION_CREDENTIALS=$${GOOGLE_APPLICATION_CREDENTIALS:-unset}"
+	@file="$${CLOUDSDK_CONFIG:-$$HOME/.config/gcloud}/application_default_credentials.json"; \
+	if [ -f "$$file" ]; then \
+	  jq '{type, quota_project_id, client_email, service_account_impersonation_url}' "$$file"; \
+	else \
+	  echo "No local ADC file found."; \
+	fi
+.PHONY: gcloud-auth-status
+
+# Enable persistent service account impersonation for gcloud CLI.
+gcloud-auth-impersonate:
+	@echo "🔐 Impersonating $(VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT)..."
+	@$(GCLOUD) config set auth/impersonate_service_account \
+	  "$(VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT)"
+.PHONY: gcloud-auth-impersonate
+
+
+# Return to the original authenticated user.
+gcloud-auth-impersonate-unset:
+	@$(GCLOUD) config unset auth/impersonate_service_account
+.PHONY: gcloud-auth-impersonate-unset
+
+# Generate ADC using service account impersonation.
+gcloud-auth-adc-impersonate:
+	@echo "🔐 Generating impersonated ADC..."
+	@unset GOOGLE_APPLICATION_CREDENTIALS; \
+	  $(GCLOUD) auth application-default login \
+	    --no-launch-browser \
+	    --impersonate-service-account="$(VEGITO_GCLOUD_DEVELOPER_SERVICE_ACCOUNT)"
+	@unset GOOGLE_APPLICATION_CREDENTIALS; \
+	  $(GCLOUD) auth application-default print-access-token > /dev/null
+	@echo "✅ Impersonated ADC successfully configured."
+.PHONY: gcloud-auth-adc-impersonate
