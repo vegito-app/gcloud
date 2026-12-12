@@ -1,4 +1,4 @@
-GOOGLE_APPLICATION_CREDENTIALS ?= $(VEGITO_GCLOUD_DIR)/gcloud-credentials.json
+export GOOGLE_APPLICATION_CREDENTIALS ?= $(VEGITO_GCLOUD_DIR)/gcloud-credentials.json
 
 gcloud-application-credentials: $(GOOGLE_APPLICATION_CREDENTIALS)
 	@echo "✅ Application credentials are ready at $<"
@@ -80,8 +80,6 @@ gcloud-auth-default-application-credentials:
 	@echo "💰 Setting quota project for application default credentials..."
 	@$(GCLOUD) auth application-default set-quota-project $(GOOGLE_CLOUD_PROJECT_ID)
 .PHONY: gcloud-auth-default-application-credentials
-
-ROOT_ADMIN_SERVICE_ACCOUNT = root-admin@$(GOOGLE_CLOUD_PROJECT_ID).iam.gserviceaccount.com
 
 # set INFRA_ENV=prod in the environment to use root admin service account
 gcloud-root-admin-credentials:
