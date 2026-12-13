@@ -1,7 +1,9 @@
 services:
   dev:
     tty: true
-    image: registry-public.vegito.app/vegito-app/vegito-local:builder-v1.43.0
+    image: ${VEGITO_APP_BUILDER_IMAGE_VERSION:-registry-public.vegito.app/vegito-app/vegito-docker:trixie-debian-project-v0.0.49}
+
+    # image: ${VEGITO_GCLOUD_BUILDER_IMAGE_VERSION:-registry-public.vegito.app/vegito-app/vegito-docker:trixie-debian-project-docker-v0.0.49}
     env_file:
       - .env
     environment:
